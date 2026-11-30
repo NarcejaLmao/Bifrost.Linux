@@ -1,0 +1,9 @@
+default bifrost
+timeout 1
+menu title Bifrost.Linux
+
+label bifrost
+    menu label Bifrost.Linux (AYN Thor)
+    linux /Image
+    fdt /dtbs/qcom/@DTB_NAME@
+    append root=PARTUUID=@ROOT_PARTUUID@ rw rootwait @CMDLINE_EXTRA@

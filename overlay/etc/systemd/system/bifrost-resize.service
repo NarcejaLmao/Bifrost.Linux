@@ -1,0 +1,11 @@
+[Unit]
+Description=Grow root partition to fill the SD card (first boot)
+After=local-fs.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/bifrost-resize
+ExecStartPost=/usr/bin/systemctl disable bifrost-resize.service
+
+[Install]
+WantedBy=multi-user.target

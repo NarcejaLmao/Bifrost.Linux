@@ -1,0 +1,13 @@
+#!/bin/bash
+set -e
+root=$(findmnt -n -o SOURCE /)
+name=$(basename "$root")
+disk=/dev/$(lsblk -no PKNAME "$root")
+num=$(cat "/sys/class/block/$name/partition")
+sgdisk -e "$disk"
+info=$(sgdisk -i "$num" "$disk")
+start=$(awk '/First sector/ {print $3}' <<<"$info")
+guid=$(awk '/Partition unique GUID/ {print $4}' <<<"$info")
+sgdisk -d "$num" -n "$num:$start:0" -t "$num:8300" -c "$num:bifrostroot" -u "$num:$guid" "$disk"
+partx -u "$disk"
+resize2fs "$root"

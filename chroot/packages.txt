@@ -1,0 +1,7 @@
+# installed on top of the Arch Linux ARM base
+networkmanager
+sudo
+nano
+terminus-font
+gptfdisk
+parted
