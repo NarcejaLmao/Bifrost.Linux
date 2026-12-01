@@ -9,7 +9,7 @@
 # tried in order if ALARM_URL fails (os.archlinuxarm.org currently serves a mismatched TLS cert)
 : "${ALARM_FALLBACK_URLS:=http://os.archlinuxarm.org/os/ArchLinuxARM-aarch64-latest.tar.gz http://de.mirror.archlinuxarm.org/os/ArchLinuxARM-aarch64-latest.tar.gz}"
 : "${DEVICE_HOSTNAME:=bifrost}"
-: "${CMDLINE_EXTRA:=console=tty0 fbcon=rotate:1 systemd.show_status=false clk_ignore_unused pd_ignore_unused loglevel=4}"
+: "${CMDLINE_EXTRA:=console=tty0 fbcon=rotate:1 systemd.show_status=false clk_ignore_unused pd_ignore_unused loglevel=4 consoleblank=900}"
 
 DTB_NAME="qcs8550-ayntec-thor.dtb"
 

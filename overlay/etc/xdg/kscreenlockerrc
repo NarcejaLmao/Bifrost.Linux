@@ -1,0 +1,4 @@
+[Daemon]
+Autolock=true
+LockOnResume=false
+Timeout=30
