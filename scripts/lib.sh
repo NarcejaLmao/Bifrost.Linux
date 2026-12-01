@@ -9,6 +9,22 @@ render() {
       "$1" > "$2"
 }
 
+# Kill daemons (gpg-agent, dirmngr, ...) started inside the chroot; they keep
+# /dev and friends busy and make umount fail.
+kill_chroot_procs() {
+  local r pid
+  for r in /proc/[0-9]*/root; do
+    pid="${r#/proc/}"; pid="${pid%/root}"
+    [ "$(readlink "$r" 2>/dev/null)" = "$ROOT" ] && kill "$pid" 2>/dev/null
+  done
+  sleep 1
+  for r in /proc/[0-9]*/root; do
+    pid="${r#/proc/}"; pid="${pid%/root}"
+    [ "$(readlink "$r" 2>/dev/null)" = "$ROOT" ] && kill -9 "$pid" 2>/dev/null
+  done
+  return 0
+}
+
 cleanup() {
   set +e
   local m

@@ -10,6 +10,8 @@ install_base() {
   bsdtar -tzf "$WORK/alarm.tar.gz" >/dev/null || die "downloaded rootfs is not a valid tarball"
   bsdtar -xpf "$WORK/alarm.tar.gz" -C "$ROOT"
   rm -f "$WORK/alarm.tar.gz"
+  # tarball root entry can carry a foreign uid; systemd-tmpfiles rejects it
+  chown root:root "$ROOT"; chmod 755 "$ROOT"
   rm -f "$ROOT/etc/resolv.conf"
   echo "nameserver 1.1.1.1" > "$ROOT/etc/resolv.conf"
   [ -x /usr/bin/qemu-aarch64-static ] && cp /usr/bin/qemu-aarch64-static "$ROOT/usr/bin/" || true
