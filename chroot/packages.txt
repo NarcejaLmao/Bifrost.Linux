@@ -5,3 +5,4 @@ nano
 terminus-font
 gptfdisk
 parted
+fastfetch
