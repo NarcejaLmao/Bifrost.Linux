@@ -1,7 +1,7 @@
 : "${OUT:=$PWD/out}"
 : "${WORK:=$PWD/work}"
 : "${IMG_SIZE:=4G}"
-: "${BOOT_SIZE:=512M}"
+: "${BOOT_SIZE:=256M}"
 : "${KERNEL_GIT:=https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git}"
 : "${KERNEL_REF:=master}"
 : "${APPLY_OPENABL_PATCH:=1}"
