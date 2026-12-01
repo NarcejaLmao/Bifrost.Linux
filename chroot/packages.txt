@@ -6,3 +6,12 @@ terminus-font
 gptfdisk
 parted
 fastfetch
+plasma-desktop
+sddm
+konsole
+dolphin
+plasma-nm
+plasma-pa
+kscreen
+pipewire-pulse
+noto-fonts

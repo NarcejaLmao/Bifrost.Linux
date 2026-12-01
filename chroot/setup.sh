@@ -27,7 +27,7 @@ echo 'root:root' | chpasswd
 echo '%wheel ALL=(ALL:ALL) ALL' > /etc/sudoers.d/10-wheel
 chmod 440 /etc/sudoers.d/10-wheel
 
-systemctl enable NetworkManager systemd-timesyncd bifrost-resize.service
+systemctl enable sddm NetworkManager systemd-timesyncd bifrost-resize.service
 pacman -Scc --noconfirm >/dev/null 2>&1 || true
 # stop gpg-agent/dirmngr spawned by pacman-key so the image can be unmounted
 gpgconf --homedir /etc/pacman.d/gnupg --kill all 2>/dev/null || true
