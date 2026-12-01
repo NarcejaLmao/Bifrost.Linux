@@ -6,6 +6,8 @@
 : "${KERNEL_REF:=master}"
 : "${APPLY_OPENABL_PATCH:=1}"
 : "${ALARM_URL:=https://os.archlinuxarm.org/os/ArchLinuxARM-aarch64-latest.tar.gz}"
+# tried in order if ALARM_URL fails (os.archlinuxarm.org currently serves a mismatched TLS cert)
+: "${ALARM_FALLBACK_URLS:=http://os.archlinuxarm.org/os/ArchLinuxARM-aarch64-latest.tar.gz http://de.mirror.archlinuxarm.org/os/ArchLinuxARM-aarch64-latest.tar.gz}"
 : "${DEVICE_HOSTNAME:=bifrost}"
 : "${CMDLINE_EXTRA:=console=tty0 clk_ignore_unused pd_ignore_unused loglevel=4}"
 

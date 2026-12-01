@@ -10,6 +10,7 @@ make_disk() {
   mkfs.vfat -F32 -n BIFROSTBOOT "${LOOP}p1" >/dev/null
   mkfs.ext4 -q -L bifrostroot "${LOOP}p2"
   mount "${LOOP}p2" "$ROOT"
+  mount --bind "$ROOT" "$ROOT"
   mkdir -p "$ROOT/boot"
   mount "${LOOP}p1" "$ROOT/boot"
 }

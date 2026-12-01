@@ -12,7 +12,7 @@ render() {
 cleanup() {
   set +e
   local m
-  for m in "$ROOT/dev/pts" "$ROOT/dev" "$ROOT/proc" "$ROOT/sys" "$ROOT/run" "$ROOT/boot" "$ROOT"; do
+  for m in "$ROOT/dev/pts" "$ROOT/dev" "$ROOT/proc" "$ROOT/sys" "$ROOT/run" "$ROOT/boot" "$ROOT" "$ROOT"; do
     mountpoint -q "$m" && umount -l "$m"
   done
   [ -n "$LOOP" ] && losetup -d "$LOOP"
