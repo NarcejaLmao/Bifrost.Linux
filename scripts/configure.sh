@@ -1,7 +1,7 @@
 configure_rootfs() {
   log "Applying overlay and templates"
   cp -a "$SRC/overlay"/. "$ROOT"/
-  chmod 755 "$ROOT/usr/local/sbin/bifrost-resize" "$ROOT/usr/local/bin/bifrost-touch-map"
+  chmod 755 "$ROOT/usr/local/sbin/bifrost-resize" "$ROOT/usr/local/sbin/bifrost-touch-map" "$ROOT/usr/local/sbin/bifrost-debug-display"
   render "$SRC/templates/fstab.in" "$ROOT/etc/fstab"
   echo "$DEVICE_HOSTNAME" > "$ROOT/etc/hostname"
 

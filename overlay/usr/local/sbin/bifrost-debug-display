@@ -1,0 +1,41 @@
+#!/bin/bash
+# Run this right after the screen goes dark (over SSH, or on tty2 with Ctrl+Alt+F2).
+# Writes a report to ~/bifrost-display-debug.txt for diagnosing screen blanking.
+OUT="${HOME}/bifrost-display-debug.txt"
+S() { echo; echo "===== $* ====="; }
+{
+  S "uptime / kernel"; uptime; uname -r
+
+  S "backlight (brightness / actual / max)"
+  for b in /sys/class/backlight/*; do
+    [ -d "$b" ] || continue
+    echo "$(basename "$b"): $(cat "$b/brightness" 2>/dev/null) / $(cat "$b/actual_brightness" 2>/dev/null) / $(cat "$b/max_brightness" 2>/dev/null)  bl_power=$(cat "$b/bl_power" 2>/dev/null)"
+  done
+
+  S "DRM connectors (status / enabled / dpms)"
+  for c in /sys/class/drm/card*-*; do
+    [ -d "$c" ] || continue
+    echo "$(basename "$c"): $(cat "$c/status" 2>/dev/null) / $(cat "$c/enabled" 2>/dev/null) / $(cat "$c/dpms" 2>/dev/null)"
+  done
+
+  S "kernel log: display / panel / backlight / power / touch"
+  dmesg 2>/dev/null | grep -iE 'dsi|dpu|msm_drm|drm|panel|backlight|pwm|regulator|disabling|unused|ft5|edt|i2c|geni|timeout|error|fail' | tail -150
+
+  S "session journal: powerdevil / kwin / kscreen / locker (this boot)"
+  journalctl -b --no-pager 2>/dev/null | grep -iE 'powerdevil|kwin|kscreen|dpms|idle|brightness|screenlocker|ksld' | tail -100
+
+  S "powerdevil brightness / idle state (D-Bus)"
+  if command -v busctl >/dev/null; then
+    busctl --user introspect org.kde.Solid.PowerManagement /org/kde/Solid/PowerManagement/Actions/BrightnessControl 2>&1 | head -20
+    busctl --user call org.kde.Solid.PowerManagement /org/kde/Solid/PowerManagement/Actions/BrightnessControl org.kde.Solid.PowerManagement.Actions.BrightnessControl brightness 2>&1
+    busctl --user call org.kde.Solid.PowerManagement /org/kde/Solid/PowerManagement/Actions/BrightnessControl org.kde.Solid.PowerManagement.Actions.BrightnessControl brightnessMax 2>&1
+  fi
+
+  S "power supplies (is a battery/AC detected?)"
+  for p in /sys/class/power_supply/*; do [ -d "$p" ] && echo "$(basename "$p"): type=$(cat "$p/type" 2>/dev/null) status=$(cat "$p/status" 2>/dev/null)"; done
+  [ -d /sys/class/power_supply ] && [ -z "$(ls /sys/class/power_supply 2>/dev/null)" ] && echo "none"
+
+  S "loaded display/panel/backlight modules"
+  lsmod | grep -iE 'msm|panel|icna|ch13726|pwm|backlight|drm' 
+} > "$OUT" 2>&1
+echo "Wrote $OUT"

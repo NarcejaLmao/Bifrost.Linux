@@ -1,0 +1,54 @@
+#!/bin/bash
+# Bind each touchscreen to its own display in the KWin Wayland session.
+# The Thor has two panels and two FocalTech controllers (FT5426 = top,
+# FT5452 = bottom). Without this, KWin may send both to the same screen.
+# Touches stay real multitouch; this only picks which output they map to.
+set -u
+say() { echo "bifrost-touch-map: $*" >&2; }
+
+for _ in $(seq 1 60); do
+  busctl --user status org.kde.KWin >/dev/null 2>&1 && break
+  sleep 1
+done
+
+# Connected DSI outputs, largest first: the big one is the top screen.
+mapfile -t OUTS < <(
+  for c in /sys/class/drm/card*-DSI-*; do
+    [ -r "$c/status" ] && [ "$(cat "$c/status")" = connected ] || continue
+    IFS=x read -r w h < <(head -1 "$c/modes" 2>/dev/null)
+    h=${h%%[!0-9]*}
+    [ -n "${w:-}" ] && [ -n "${h:-}" ] || continue
+    b=$(basename "$c")
+    echo "$((w * h)) ${b#card*-}"
+  done | sort -rn
+)
+[ "${#OUTS[@]}" -gt 0 ] || { say "no connected DSI outputs found"; exit 0; }
+TOP=${OUTS[0]#* }
+BOTTOM=$TOP
+[ "${#OUTS[@]}" -gt 1 ] && BOTTOM=${OUTS[1]#* }
+
+for ev in /sys/class/input/event*; do
+  [ -e "$ev" ] || continue
+  n=${ev##*/}
+  udevadm info -q property -n "/dev/input/$n" 2>/dev/null | grep -q '^ID_INPUT_TOUCHSCREEN=1' || continue
+
+  # find the DT compatible of the controller that owns this input device
+  p=$(readlink -f "$ev"); compat=""
+  while [ "$p" != / ]; do
+    if [ -r "$p/of_node/compatible" ]; then compat=$(tr '\0' ' ' < "$p/of_node/compatible"); break; fi
+    p=$(dirname "$p")
+  done
+
+  case "$compat" in
+    *ft5426*) target=$TOP ;;
+    *ft5452*) target=$BOTTOM ;;
+    *) say "$n: unknown controller '$compat', leaving mapping to KWin"; continue ;;
+  esac
+
+  if busctl --user set-property org.kde.KWin "/org/kde/KWin/InputDevice/$n" \
+       org.kde.KWin.InputDevice outputName s "$target" 2>/dev/null; then
+    say "$n ($compat) -> $target"
+  else
+    say "$n: could not set output $target"
+  fi
+done
