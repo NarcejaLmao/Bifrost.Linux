@@ -15,6 +15,10 @@ $PAC -Syu
 mapfile -t PKGS < <(grep -vE '^\s*(#|$)' packages.txt)
 $PAC -S --needed "${PKGS[@]}"
 
+# Qualcomm firmware (Iris video codec vpu*.mbn, Adreno gmu/sqe, wifi/bt, ...).
+# Arch split linux-firmware into per-vendor packages; fall back to the full one.
+$PAC -S --needed linux-firmware-qcom || $PAC -S --needed linux-firmware
+
 sed -i 's/^#en_US.UTF-8/en_US.UTF-8/' /etc/locale.gen
 locale-gen
 echo LANG=en_US.UTF-8 > /etc/locale.conf
