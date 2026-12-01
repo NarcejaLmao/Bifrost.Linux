@@ -3,7 +3,10 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 PAC="pacman --noconfirm"
-pacman --help 2>&1 | grep -q disable-sandbox && PAC="$PAC --disable-sandbox"
+# --disable-sandbox is only listed in the operation help (pacman -S --help), not
+# in plain `pacman --help`. Capture first: grep -q + pipefail can SIGPIPE.
+SYNC_HELP="$(pacman -S --help 2>&1 || true)"
+case "$SYNC_HELP" in *disable-sandbox*) PAC="$PAC --disable-sandbox" ;; esac
 
 pacman-key --init
 pacman-key --populate archlinuxarm
