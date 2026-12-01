@@ -15,5 +15,4 @@ plasma-pa
 kscreen
 pipewire-pulse
 noto-fonts
-maliit-keyboard
 qt6-virtualkeyboard

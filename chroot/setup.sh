@@ -15,6 +15,21 @@ $PAC -Syu
 mapfile -t PKGS < <(grep -vE '^\s*(#|$)' packages.txt)
 $PAC -S --needed "${PKGS[@]}"
 
+# Optional packages: not in the Arch Linux ARM repos (maliit-keyboard is AUR-only),
+# so install each only if a repo provides it instead of failing the build.
+OPTIONAL=(maliit-keyboard)
+for pkg in "${OPTIONAL[@]}"; do
+  if pacman -Si "$pkg" >/dev/null 2>&1; then
+    $PAC -S --needed "$pkg"
+  else
+    echo "NOTE: optional package '$pkg' not in repos, skipping"
+  fi
+done
+# kwinrc points at the Maliit keyboard; drop that if it is not installed
+if [ ! -e /usr/share/applications/com.github.maliit.keyboard.desktop ]; then
+  sed -i '/^InputMethod=.*maliit/d' /etc/xdg/kwinrc
+fi
+
 # Qualcomm firmware (Iris video codec vpu*.mbn, Adreno gmu/sqe, wifi/bt, ...).
 # Arch split linux-firmware into per-vendor packages; fall back to the full one.
 $PAC -S --needed linux-firmware-qcom || $PAC -S --needed linux-firmware
