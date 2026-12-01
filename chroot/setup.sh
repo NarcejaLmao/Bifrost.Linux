@@ -15,9 +15,10 @@ $PAC -Syu
 mapfile -t PKGS < <(grep -vE '^\s*(#|$)' packages.txt)
 $PAC -S --needed "${PKGS[@]}"
 
-# Optional packages: not in the Arch Linux ARM repos (maliit-keyboard is AUR-only),
-# so install each only if a repo provides it instead of failing the build.
-OPTIONAL=(maliit-keyboard)
+# On-screen keyboard for touch. plasma-keyboard is KDE's own Wayland keyboard
+# (Arch extra); maliit-keyboard is AUR-only. Install each only if a repo has it
+# so a missing package does not fail the whole build.
+OPTIONAL=(plasma-keyboard maliit-keyboard)
 for pkg in "${OPTIONAL[@]}"; do
   if pacman -Si "$pkg" >/dev/null 2>&1; then
     $PAC -S --needed "$pkg"
@@ -25,9 +26,17 @@ for pkg in "${OPTIONAL[@]}"; do
     echo "NOTE: optional package '$pkg' not in repos, skipping"
   fi
 done
-# kwinrc points at the Maliit keyboard; drop that if it is not installed
-if [ ! -e /usr/share/applications/com.github.maliit.keyboard.desktop ]; then
-  sed -i '/^InputMethod=.*maliit/d' /etc/xdg/kwinrc
+
+# Point KWin at whichever virtual keyboard was installed (prefer plasma-keyboard).
+mapfile -t IMS < <(grep -rl --include='*.desktop' '^X-KDE-Wayland-VirtualKeyboard=true' /usr/share/applications 2>/dev/null)
+IM=""
+for f in "${IMS[@]}"; do case "$f" in *plasma*) IM="$f"; break ;; esac; done
+[ -n "$IM" ] || IM="${IMS[0]:-}"
+sed -i '/^InputMethod=/d' /etc/xdg/kwinrc
+if [ -n "$IM" ]; then
+  sed -i "/^\[Wayland\]/a InputMethod=$IM" /etc/xdg/kwinrc
+else
+  echo "WARNING: no Wayland virtual keyboard installed; no on-screen keyboard in the session"
 fi
 
 # Qualcomm firmware (Iris video codec vpu*.mbn, Adreno gmu/sqe, wifi/bt, ...).

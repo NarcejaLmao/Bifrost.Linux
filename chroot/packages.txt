@@ -16,3 +16,5 @@ kscreen
 pipewire-pulse
 noto-fonts
 qt6-virtualkeyboard
+libinput
+evtest

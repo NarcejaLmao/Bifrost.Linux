@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Bifrost touchscreen mapping
+Exec=/usr/local/bin/bifrost-touch-map
+NoDisplay=true
+X-KDE-autostart-phase=1
